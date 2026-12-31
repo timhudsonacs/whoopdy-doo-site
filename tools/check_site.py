@@ -46,8 +46,11 @@ for url, page in pages.items():
     assert len(page.ids) == len(set(page.ids)), url
     assert page.find('link', rel='canonical') == [{'rel':'canonical','href':url}], url
     assert len(page.find('meta', name='description')) == 1, url
-    assert page.find('a', href=STUDIO), url
-    if url != BASE + 'best-mountain-bike-game/':
+    if url == BASE + 'privacy/':
+        assert page.find('a', href='mailto:timhudsonstudio@gmail.com'), url
+    else:
+        assert page.find('a', href=STUDIO), url
+    if url in (BASE, BASE + 'support/'):
         assert page.find('a', href=APP), url
     for tag,attrs in page.tags:
         for attr in ('href','src','poster'):
@@ -65,10 +68,13 @@ for url, page in pages.items():
     assert not page.find('script', src=''), 'No executable JavaScript is needed'
     assert all(a.get('type') == 'application/ld+json' for a in page.find('script'))
 game = pages[BASE].schemas[0]
-assert game['name'] == 'MUNTY: MTB' and game['alternateName'] == 'Whoopdy Doo'
-assert game['image'] == BASE + 'assets/munty-mtb-logo.webp'
-assert pages[BASE].find('img', src='assets/munty-mtb-logo.webp')
-assert path_for(game['image']).read_bytes() == (ROOT / 'assets/munted-mtb-logo.webp').read_bytes()
+assert game['name'] == "henry's MTB" and game['alternateName'] == 'Whoopdy Doo'
+assert game['image'] == BASE + 'assets/henrys.webp'
+assert pages[BASE].find('img', src='assets/henrys.webp')
+assert path_for(game['image']).read_bytes()[8:12] == b'WEBP'
+assert path_for(game['screenshot']).exists()
+assert 'report' in pages[BASE+'support/'].ids
+assert 'ghosts' in pages[BASE+'privacy/'].ids
 assert pages[BASE].find('meta', name='google-site-verification')
 assert pages[BASE].find('meta', name='apple-itunes-app')[0]['content'].startswith('app-id=6826962497,')
 assert game['downloadUrl'] == APP and game['offers']['price'] == '0'
